@@ -13,12 +13,18 @@ using Rich.Api.Services;
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
 
+if (Environment.GetEnvironmentVariable("PORT") is { Length: > 0 } port)
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+
 var jwt = config.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
 if (jwt.Key.Length < 32)
     throw new InvalidOperationException("Jwt:Key en az 32 karakter olmalı (ortam değişkeni: Jwt__Key).");
 
 builder.Services.AddSingleton(jwt);
-builder.Services.AddDbContext<RichDbContext>(o => o.UseNpgsql(config.GetConnectionString("Default")));
+var connection = config.GetConnectionString("Default") is { Length: > 0 } configured ? configured : config["DATABASE_URL"];
+if (string.IsNullOrEmpty(connection))
+    throw new InvalidOperationException("Veritabanı adresi yok: DATABASE_URL ya da ConnectionStrings__Default tanımlayın.");
+builder.Services.AddDbContext<RichDbContext>(o => o.UseNpgsql(ConnectionStrings.Normalize(connection)));
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<PricingService>();

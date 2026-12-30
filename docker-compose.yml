@@ -15,10 +15,11 @@ services:
       retries: 20
 
   app:
-    build: .
+    build: { context: ., dockerfile: Dockerfile.vercel }
     depends_on:
       db: { condition: service_healthy }
     environment:
+      PORT: 8080
       ConnectionStrings__Default: Host=db;Database=rich;Username=rich;Password=${DB_PASSWORD:-rich_dev}
       Jwt__Key: ${JWT_KEY:?.env dosyasında JWT_KEY tanımlayın (.env.example)}
       Seed__AdminEmail: ${ADMIN_EMAIL:-}

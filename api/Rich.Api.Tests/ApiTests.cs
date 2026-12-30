@@ -173,6 +173,17 @@ public class ApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 }
 
+public class ConnectionStringTests
+{
+    [Fact]
+    public void Postgres_adresi_cevrilir()
+    {
+        var b = new Npgsql.NpgsqlConnectionStringBuilder(Rich.Api.Data.ConnectionStrings.Normalize("postgresql://ali:p%40ss%3Bx@db.example.com/rich?sslmode=require"));
+        Assert.Equal(("db.example.com", 5432, "rich", "ali", "p@ss;x", Npgsql.SslMode.Require), (b.Host, b.Port, b.Database, b.Username, b.Password, b.SslMode));
+        Assert.Equal("Host=x", Rich.Api.Data.ConnectionStrings.Normalize("Host=x"));
+    }
+}
+
 public class PricingTests
 {
     [Theory]

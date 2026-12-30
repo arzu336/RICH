@@ -1,3 +1,4 @@
+# Vercel bu dosya adını görünce projeyi konteyner olarak derler; docker compose da aynı dosyayı kullanır.
 FROM node:24-alpine AS web
 WORKDIR /web
 COPY web/package*.json ./
@@ -18,5 +19,5 @@ WORKDIR /app
 COPY --from=api /out ./
 COPY --from=web /web/dist ./wwwroot
 USER $APP_UID
-EXPOSE 8080
+ENV PORT=80
 ENTRYPOINT ["dotnet", "Rich.Api.dll"]

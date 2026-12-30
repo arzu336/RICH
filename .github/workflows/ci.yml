@@ -39,4 +39,4 @@ jobs:
     needs: [web, api]
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t rich .
+      - run: docker build -f Dockerfile.vercel -t rich .

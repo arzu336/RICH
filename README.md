@@ -46,6 +46,18 @@ cd api && dotnet test    # Gerçek PostgreSQL üzerinde API testleri
 cd web && npm test       # Sepet, kart ve biçimlendirme testleri
 ```
 
+### Vercel'de yayınlama
+
+`Dockerfile.vercel` sayesinde Vercel projeyi konteyner olarak derler. Projeye bir PostgreSQL bağlayın ve şu ortam değişkenlerini tanımlayın:
+
+| Değişken | Değer |
+| --- | --- |
+| `DATABASE_URL` | `postgresql://...` (veritabanı entegrasyonu eklemiyorsa elle) |
+| `Jwt__Key` | En az 32 karakterlik rastgele değer |
+| `Seed__AdminEmail`, `Seed__AdminPassword` | İlk açılışta oluşturulacak yönetici |
+| `BehindProxy` | `true` |
+| `PORT` | `8080` |
+
 ## Mimari
 
 ```
