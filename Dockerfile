@@ -1,14 +1,22 @@
-FROM node:20-alpine AS build
-WORKDIR /app
-
-COPY web-frontend/package*.json ./
+FROM node:24-alpine AS web
+WORKDIR /web
+COPY web/package*.json ./
 RUN npm ci
-
-COPY web-frontend/ ./
+COPY web/ ./
 RUN npm run build
 
-FROM nginx:alpine
-COPY --from=build /app/dist /usr/share/nginx/html
-EXPOSE 80
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api
+WORKDIR /src
+COPY api/Rich.Api/Rich.Api.csproj Rich.Api/
+RUN dotnet restore Rich.Api
+COPY api/Rich.Api/ Rich.Api/
+RUN dotnet publish Rich.Api -c Release -o /out --no-restore
 
-CMD ["nginx", "-g", "daemon off;"]
+# Site ve API aynı adresten sunulur: CORS gerekmez, oturum çerezi SameSite=Strict kalabilir.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=api /out ./
+COPY --from=web /web/dist ./wwwroot
+USER $APP_UID
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "Rich.Api.dll"]

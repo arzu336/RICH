@@ -1,31 +1,30 @@
+# Tam kurulum:        docker compose up --build   → http://localhost:8080
+# Yalnız veritabanı:  docker compose up -d db
 services:
-  backend:
-    build:
-      context: .
-      dockerfile: Dockerfile.api
-    ports:
-      - "5227:5227"
+  db:
+    image: postgres:17
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      POSTGRES_DB: rich
+      POSTGRES_USER: rich
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-rich_dev}
+    ports: ["127.0.0.1:5434:5432"]
+    volumes: ["rich-db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rich"]
+      interval: 3s
+      retries: 20
 
-  frontend:
-    build:
-      context: .
-      dockerfile: Dockerfile.frontend
-      args:
-        VITE_API_BASE_URL: http://localhost:5227
-    ports:
-      - "5173:80"
+  app:
+    build: .
     depends_on:
-      - backend
+      db: { condition: service_healthy }
+    environment:
+      ConnectionStrings__Default: Host=db;Database=rich;Username=rich;Password=${DB_PASSWORD:-rich_dev}
+      Jwt__Key: ${JWT_KEY:?.env dosyasında JWT_KEY tanımlayın (.env.example)}
+      Seed__AdminEmail: ${ADMIN_EMAIL:-}
+      Seed__AdminPassword: ${ADMIN_PASSWORD:-}
+      BehindProxy: ${BEHIND_PROXY:-false}
+    ports: ["127.0.0.1:8080:8080"]
 
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-
-  rabbitmq:
-    image: rabbitmq:3-management
-    ports:
-      - "5672:5672"
-      - "15672:15672"
+volumes:
+  rich-db:

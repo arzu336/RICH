@@ -1,5 +1,0 @@
-RICH frontend deploy check
-- Vite build assets prepared
-- API environment must be configured
-- Static fallback: vercel.json
-- Generated for Buket public asset/build sync commit

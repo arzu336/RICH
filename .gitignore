@@ -1,4 +1,11 @@
-
-RichBackend/bin/
-RichBackend/obj/
-.vercel
+node_modules/
+dist/
+bin/
+obj/
+.env
+.env.*
+!.env.example
+.vs/
+.vscode/
+.vercel/
+TestResults/
